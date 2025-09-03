@@ -1,0 +1,28 @@
+services:
+  zalenium:
+    image: dosel/zalenium
+    ports:
+      - "4444:4444"
+      - "5555:5555"
+    privileged: true
+    tty: true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/videos:/home/seluser/videos
+    command: >
+      start --desiredContainers 2
+            --maxDockerSeleniumContainers 4
+            --screenWidth 1360 --screenHeight 1020
+            --timeZone "Asia/Kolkata"
+            --videoRecordingEnabled true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4445/wd/hub/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  selenium-test:
+    build: .
+    depends_on:
+      zalenium:
+        condition: service_healthy
